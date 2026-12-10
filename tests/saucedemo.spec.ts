@@ -44,3 +44,18 @@ test('Force wrong password error upon login' , async ({ page }) => {
     await loginPage.login('standard_user', 'not_a_password');
     await loginPage.errorComment("Username and password do not match");
 })
+
+test('Checkout with missing info error' , async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    const inventoryPage = new InventoryPage(page);
+    const checkoutPage = new CheckoutPage(page);
+    
+    await loginPage.loginAsStandardUser();
+    await inventoryPage.addBackpackToCart();
+    await inventoryPage.openCart();
+    await checkoutPage.startCheckout();
+
+    await checkoutPage.fillShippingInfo('', 'Tim', '60014');
+    await checkoutPage.errorComment('First Name is required');
+
+})
