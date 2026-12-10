@@ -37,3 +37,10 @@ test("Verify checkout", async ({ page }) => {
 
     await expect(checkoutPage.completeHeader).toHaveText("Thank you for your order!");
 });
+
+test('Force wrong password error upon login' , async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    await loginPage.goto();
+    await loginPage.login('standard_user', 'not_a_password');
+    await loginPage.errorComment("Username and password do not match");
+})
