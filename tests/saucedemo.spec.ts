@@ -1,8 +1,10 @@
-import { test, expect } from '@playwright/test';
+//import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures/pages';
 
 import { LoginPage } from '../pages/LoginPage';
 import { InventoryPage } from '../pages/InventoryPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
+
 
 
 test('Check sauce title', async ({ page }) => {
@@ -11,6 +13,7 @@ test('Check sauce title', async ({ page }) => {
     await expect(page).toHaveTitle('Swag Labs');
 });
 
+// Standard fixture
 test('Login and put backpack in cart', async ({ page }) =>{
     const loginPage = new LoginPage(page);
     const inventoryPage = new InventoryPage(page);
@@ -20,6 +23,13 @@ test('Login and put backpack in cart', async ({ page }) =>{
     await inventoryPage.addBackpackToCart();
     await expect(inventoryPage.cartBadge).toHaveText('1');   
 });
+
+// Extended test fixture call 
+test('fixture: Login and put backpack in cart', async ({ loginPage, inventoryPage }) =>{
+    await loginPage.loginAsStandardUser();
+    await inventoryPage.addBackpackToCart();
+    await expect(inventoryPage.cartBadge).toHaveText('1');
+})
 
 test("Verify checkout", async ({ page }) => {
     const loginPage = new LoginPage(page);
@@ -71,4 +81,11 @@ test('Remove bag from cart and see if badge hides' , async ({ page }) =>{
     await inventoryPage.removeBackpackFromCart();
     await inventoryPage.expectCartBadgeHidden();
 
+})
+
+// Testing simpleState, possibly integrate to rest of tests later
+test('Open inventory while logged in', async ({ page, inventoryPage}) =>{
+    await page.goto('https://www.saucedemo.com/inventory.html');
+    await expect(page).toHaveURL(/inventory\.html/);
+    await expect(inventoryPage.pageTitle).toHaveText('Products');
 })
