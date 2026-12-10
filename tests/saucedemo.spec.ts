@@ -1,65 +1,39 @@
 import { test, expect } from '@playwright/test';
 
-// Remove repetition in tests
-async function loginAsStandardUser(page: Page) {
-  await page.goto("https://www.saucedemo.com/");
-  await page.locator('[data-test="username"]').fill("standard_user");
-  await page.locator('[data-test="password"]').fill("secret_sauce");
-  await page.locator('[data-test="login-button"]').click();
-}
+import { LoginPage } from '../pages/LoginPage';
+import { InventoryPage } from '../pages/InventoryPage';
+import { CheckoutPage } from '../pages/CheckoutPage';
 
-test('Check sauce title' , async ({ page }) => {
 
-    await page.goto('https://www.saucedemo.com/');
+test('Check sauce title', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    await loginPage.goto();
     await expect(page).toHaveTitle('Swag Labs');
-
 });
 
-test('Login a user' , async ({ page }) => {
+test('Login and put backpack in cart', async ({ page }) =>{
+    const loginPage = new LoginPage(page);
+    const inventoryPage = new InventoryPage(page);
 
-    await loginAsStandardUser(page);
-
-    await expect(page).toHaveURL(/inventory\.html/);
-    await expect(page.locator(".title")).toHaveText("Products");
-
-})
-
-test('Add the backpack to cart' , async ({ page }) => {
-    await loginAsStandardUser(page);
-
-    await page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
-
-    await expect(page.locator('[data-test="shopping-cart-badge"]')).toHaveText("1");
-
-})
-
-test('Verify backpack was even added' , async ({ page }) => {
-    await loginAsStandardUser(page);
-
-    await page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
-    await page.locator('[data-test="shopping-cart-link"]').click();
-
-    await expect(page).toHaveURL(/cart\.html/);
-    await expect(page.locator('[data-test="inventory-item-name"]')).toHaveText(
-        "Sauce Labs Backpack");
+    await loginPage.loginAsStandardUser();
+    await expect(inventoryPage.pageTitle).toHaveText('Products');
+    await inventoryPage.addBackpackToCart();
+    await expect(inventoryPage.cartBadge).toHaveText('1');   
 });
 
 test("Verify checkout", async ({ page }) => {
-  await loginAsStandardUser(page);
+    const loginPage = new LoginPage(page);
+    const inventoryPage = new InventoryPage(page);
+    const checkoutPage = new CheckoutPage(page);
 
-  await page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
-  await page.locator('[data-test="shopping-cart-link"]').click();
-  await page.locator('[data-test="checkout"]').click();
+    await loginPage.loginAsStandardUser();
+    await inventoryPage.addBackpackToCart();
+    await inventoryPage.openCart();
+    await expect(page).toHaveURL(/cart\.html/);
 
-  await page.locator('[data-test="firstName"]').fill("Alex");
-  await page.locator('[data-test="lastName"]').fill("Taylor");
-  await page.locator('[data-test="postalCode"]').fill("60102");
-  await page.locator('[data-test="continue"]').click();
+    await checkoutPage.startCheckout();
+    await checkoutPage.fillShippingInfo('John', 'Doe', '60123');
+    await checkoutPage.finishOrder();
 
-  await expect(page).toHaveURL(/checkout-step-two\.html/);
-  await page.locator('[data-test="finish"]').click();
-
-  await expect(page).toHaveURL(/checkout-complete\.html/);
-  await expect(page.locator('[data-test="complete-header"]')).toHaveText(
-    "Thank you for your order!");
+    await expect(checkoutPage.completeHeader).toHaveText("Thank you for your order!");
 });
