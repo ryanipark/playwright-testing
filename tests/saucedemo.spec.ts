@@ -59,3 +59,16 @@ test('Checkout with missing info error' , async ({ page }) => {
     await checkoutPage.errorComment('First Name is required');
 
 })
+
+test('Remove bag from cart and see if badge hides' , async ({ page }) =>{
+    const loginPage = new LoginPage(page);
+    const inventoryPage = new InventoryPage(page);
+
+    await loginPage.loginAsStandardUser();
+    await inventoryPage.addBackpackToCart();
+    await expect(inventoryPage.cartBadge).toHaveText('1');
+
+    await inventoryPage.removeBackpackFromCart();
+    await inventoryPage.expectCartBadgeHidden();
+
+})
