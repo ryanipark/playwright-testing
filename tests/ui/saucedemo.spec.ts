@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/pages';
+import { test, expect } from '../../fixtures/pages';
 
 test.describe('Loogged out testing' , () => {
     test.use({ storageState: { cookies: [], origins: [] } });
