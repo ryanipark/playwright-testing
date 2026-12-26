@@ -13,6 +13,10 @@ End-to-end UI and REST API test automation built with **Playwright** and **TypeS
 - **Auth and Query Filtering:** Token-based cookie authentication and query parameter filtering.
 - **Negative Testing and Cleanup:** Assertions for unauthenticated deletes (`403`) and missing IDs (`404`), plus `try...finally` teardown to clean up test records.
 
+### Network Interception and Resilience
+- **API Mocking:** Uses `page.route()` to fake `500` errors and empty responses on `reqres.in` to verify clean handling with no page errors.
+- **UI Asset Resilience:** Uses `route.abort()` to block images on Sauce Demo to verify login procedure still works via `LoginPage`.
+
 ## Repo Structure
 
 ```text
@@ -21,7 +25,7 @@ End-to-end UI and REST API test automation built with **Playwright** and **TypeS
 ├── fixtures/            # Custom Playwright fixtures
 ├── pages/               # Page Object Model classes
 ├── tests/
-│   ├── api/             # Restful-Booker & JSONPlaceholder API tests
+│   ├── api/             # Restful-Booker, JSONPlaceholder & reqres.in
 │   └── ui/              # SauceDemo UI tests
 ├── types/               # TypeScript interfaces for API payloads & responses
 └── playwright.config.ts # Playwright configuration and projects
